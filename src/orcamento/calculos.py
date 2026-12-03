@@ -48,3 +48,11 @@ def calcular_desconto(subtotal):
     if subtotal > LIMITE_DESCONTO:
         return (subtotal * TAXA_DESCONTO).quantize(CENTAVO, rounding=ROUND_HALF_UP)
     return Decimal("0.00")
+
+
+def contar_unidades(itens):
+    """Soma as quantidades de todos os itens."""
+    total = 0
+    for item in itens:
+        total = total + item["quantidade"]
+    return total

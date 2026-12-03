@@ -4,7 +4,7 @@ from decimal import Decimal
 from rich.console import Console
 from rich.table import Table
 
-from orcamento.calculos import converter_preco, converter_quantidade
+from orcamento.calculos import contar_unidades, converter_preco, converter_quantidade
 
 TAMANHO_MAXIMO_NOME = 40
 ITENS_MAXIMOS = 50
@@ -71,6 +71,7 @@ def mostrar_recibo(itens, subtotal, desconto):
 
     console.print()
     console.print(tabela)
+    console.print(f"Unidades:    {contar_unidades(itens)}")
     console.print(f"Subtotal:    {formatar_reais(subtotal)}")
     console.print(f"Desconto:    {formatar_reais(desconto)}")
     console.print(f"[bold]Valor final: {formatar_reais(subtotal - desconto)}[/bold]")
