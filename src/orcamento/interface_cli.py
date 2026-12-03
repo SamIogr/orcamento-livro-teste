@@ -74,6 +74,8 @@ def mostrar_recibo(itens, subtotal, desconto):
     console.print(f"Subtotal:    {formatar_reais(subtotal)}")
     console.print(f"Desconto:    {formatar_reais(desconto)}")
     console.print(f"[bold]Valor final: {formatar_reais(subtotal - desconto)}[/bold]")
+    if desconto > 0:
+        console.print(f"Você economizou {formatar_reais(desconto)}!")
 
 
 def escolher_opcao():
