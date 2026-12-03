@@ -54,7 +54,7 @@ def ler_itens():
 
 def mostrar_recibo(itens, subtotal, desconto):
     """Mostra o orçamento numa tabela, usando a biblioteca rich."""
-    tabela = Table(title="ORÇAMENTO")
+    tabela = Table(title="ORÇAMENTO DETALHADO")
     tabela.add_column("Produto")
     tabela.add_column("Qtd.", justify="right")
     tabela.add_column("Preço unitário", justify="right")
