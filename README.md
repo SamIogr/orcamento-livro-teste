@@ -49,7 +49,12 @@ Por padrão, na pasta `.orcamento`, dentro da sua pasta pessoal:
 - `historico.json`: os orçamentos salvos;
 - `orcamentos.csv`: a planilha exportada.
 
-Para usar outra pasta, defina a variável de ambiente `ORCAMENTO_DADOS`.
+Para usar outra pasta, defina a variável de ambiente `ORCAMENTO_DADOS`. Exemplo no PowerShell:
+
+```powershell
+$env:ORCAMENTO_DADOS = "C:\\temp\\orcamento-teste"
+orcamento
+```
 
 ## Estrutura
 
