@@ -4,3 +4,24 @@
 __pycache__/
 # Gerado pelo pip install -e .
 *.egg-info/
+
+# ---- Outras tecnologias do livro ----
+# JavaScript / Node.js (Capítulos 17 e 24)
+node_modules/
+# C# / .NET (Capítulo 25)
+bin/
+obj/
+# Rust (Capítulo 26)
+target/
+# Dart / Flutter (Capítulo 27)
+.dart_tool/
+build/
+
+# ---- Segredos e dados (Capítulos 7 e 12) ----
+.env
+*.log
+
+# ---- Sistema operacional e editor ----
+.DS_Store
+Thumbs.db
+.vscode/
