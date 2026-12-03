@@ -5,7 +5,7 @@ Por isso pode ser reaproveitado no terminal, numa página web ou num aplicativo.
 """
 from decimal import Decimal, ROUND_HALF_UP
 
-LIMITE_DESCONTO = Decimal("100.00")
+LIMITE_DESCONTO = Decimal("200.00")
 TAXA_DESCONTO = Decimal("0.10")
 CENTAVO = Decimal("0.01")
 QUANTIDADE_MAXIMA = 10_000
