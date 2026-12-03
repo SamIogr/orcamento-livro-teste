@@ -64,7 +64,7 @@ orcamento/
 
 ## Licença
 
-Ainda não definida (Capítulo 9).
+MIT. Veja o arquivo [LICENSE](LICENSE).
 
 ## Contato
 
