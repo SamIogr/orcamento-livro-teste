@@ -61,3 +61,7 @@ orcamento/
 ├── src/orcamento/     código do programa
 └── tests/             testes automáticos (a partir do Capítulo 13)
 ```
+
+## Licença
+
+Ainda não definida (Capítulo 9).
