@@ -1,0 +1,50 @@
+"""Regras de negócio do Calculador de Orçamento.
+
+Este módulo só faz contas e conversões: nunca usa input() nem print().
+Por isso pode ser reaproveitado no terminal, numa página web ou num aplicativo.
+"""
+from decimal import Decimal, ROUND_HALF_UP
+
+LIMITE_DESCONTO = Decimal("200.00")
+TAXA_DESCONTO = Decimal("0.10")
+CENTAVO = Decimal("0.01")
+QUANTIDADE_MAXIMA = 10_000
+
+
+def converter_preco(texto):
+    """Converte '75,50' ou '75.50' em Decimal('75.50').
+
+    Aceita só dígitos, com vírgula ou ponto e até 2 casas decimais.
+    Lança ValueError com uma mensagem clara se o texto for inválido.
+    """
+    texto = texto.strip().replace(",", ".")
+    parte_inteira, ponto, centavos = texto.partition(".")
+    valido = parte_inteira.isdecimal() and (
+        centavos == "" or (centavos.isdecimal() and len(centavos) <= 2)
+    )
+    if not valido:
+        raise ValueError("Preço inválido. Use só números, com vírgula ou ponto e até 2 casas.")
+    return Decimal(texto)
+
+
+def converter_quantidade(texto):
+    """Converte '3' em 3. Lança ValueError se não for um inteiro de 1 a QUANTIDADE_MAXIMA."""
+    texto = texto.strip()
+    if not (texto.isdecimal() and 1 <= int(texto) <= QUANTIDADE_MAXIMA):
+        raise ValueError(f"Quantidade inválida. Digite um número inteiro de 1 a {QUANTIDADE_MAXIMA}.")
+    return int(texto)
+
+
+def calcular_subtotal(itens):
+    """Soma preço x quantidade de todos os itens."""
+    subtotal = Decimal("0.00")
+    for item in itens:
+        subtotal = subtotal + item["preco"] * item["quantidade"]
+    return subtotal
+
+
+def calcular_desconto(subtotal):
+    """Devolve 10% do subtotal, em centavos, se ele passar do limite; senão, zero."""
+    if subtotal > LIMITE_DESCONTO:
+        return (subtotal * TAXA_DESCONTO).quantize(CENTAVO, rounding=ROUND_HALF_UP)
+    return Decimal("0.00")

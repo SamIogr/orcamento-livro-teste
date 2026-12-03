@@ -1,0 +1,6 @@
+# Ambiente virtual (Capítulo 6)
+.venv/
+# Bytecode do Python (Capítulo 5)
+__pycache__/
+# Gerado pelo pip install -e .
+*.egg-info/
