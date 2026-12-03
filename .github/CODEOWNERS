@@ -1,0 +1,5 @@
+# Quem revisa cada parte do projeto (Capítulo 10)
+# O padrão "*" vale para todos os arquivos.
+*                           @SamIogr
+# As regras de negócio pedem revisão de quem cuida delas.
+/src/orcamento/calculos.py  @SamIogr
