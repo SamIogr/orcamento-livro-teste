@@ -1,0 +1,43 @@
+name: Criar Release automática
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código com histórico completo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Preparar o Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar e validar testes antes de publicar
+        run: |
+          python -m pip install -e ".[dev]"
+          pytest -v
+
+      - name: Gerar pacote limpo e hash SHA-256
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          git archive --format=zip --prefix="orcamento-${TAG}/" -o "orcamento-${TAG}.zip" "${TAG}"
+          sha256sum "orcamento-${TAG}.zip" > SHA256SUMS.txt
+
+      - name: Publicar a Release no GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "${TAG}" "orcamento-${TAG}.zip" SHA256SUMS.txt \
+            --title "${TAG}" \
+            --generate-notes

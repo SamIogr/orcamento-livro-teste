@@ -6,7 +6,7 @@ O formato segue a convenção [Keep a Changelog](https://keepachangelog.com/pt-B
 
 ## [Não lançado]
 
-### Planejado
+### Adicionado
 - Testes automáticos com `pytest` e execução contínua no GitHub Actions (Capítulo 13).
 
 ## [1.0.0] - 2026-12-04

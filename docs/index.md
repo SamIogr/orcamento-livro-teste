@@ -40,4 +40,4 @@ O programa permite:
 
 ## Versões e novidades
 
-Consulte o [registro de mudanças (CHANGELOG)](../CHANGELOG.md) ou a aba **Releases** do repositório para baixar a versão 1.0.0.
+Consulte o [registro de mudanças (CHANGELOG)](https://github.com/SamIogr/orcamento-livro-teste/blob/main/CHANGELOG.md) ou a aba **Releases** do repositório para baixar a versão 1.0.0.

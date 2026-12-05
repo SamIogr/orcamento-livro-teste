@@ -1,9 +1,11 @@
 """Regras de negócio do Calculador de Orçamento.
 
 Este módulo só faz contas e conversões: nunca usa input() nem print().
-Por isso pode ser reaproveitado no terminal, numa página web ou num aplicativo.
+Por isso pode ser testado em milissegundos e reaproveitado no terminal,
+numa página web ou num aplicativo.
 """
-from decimal import Decimal, ROUND_HALF_UP
+
+from decimal import ROUND_HALF_UP, Decimal
 
 LIMITE_DESCONTO = Decimal("200.00")
 TAXA_DESCONTO = Decimal("0.10")
@@ -18,7 +20,7 @@ def converter_preco(texto):
     Lança ValueError com uma mensagem clara se o texto for inválido.
     """
     texto = texto.strip().replace(",", ".")
-    parte_inteira, ponto, centavos = texto.partition(".")
+    parte_inteira, _ponto, centavos = texto.partition(".")
     valido = parte_inteira.isdecimal() and (
         centavos == "" or (centavos.isdecimal() and len(centavos) <= 2)
     )
@@ -31,7 +33,9 @@ def converter_quantidade(texto):
     """Converte '3' em 3. Lança ValueError se não for um inteiro de 1 a QUANTIDADE_MAXIMA."""
     texto = texto.strip()
     if not (texto.isdecimal() and 1 <= int(texto) <= QUANTIDADE_MAXIMA):
-        raise ValueError(f"Quantidade inválida. Digite um número inteiro de 1 a {QUANTIDADE_MAXIMA}.")
+        raise ValueError(
+            f"Quantidade inválida. Digite um número inteiro de 1 a {QUANTIDADE_MAXIMA}."
+        )
     return int(texto)
 
 
