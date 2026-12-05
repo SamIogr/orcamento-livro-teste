@@ -1,5 +1,8 @@
 # Calculador de Orçamento
 
+[![CI - Qualidade e Testes](https://github.com/SamIogr/orcamento-livro-teste/actions/workflows/ci.yml/badge.svg)](https://github.com/SamIogr/orcamento-livro-teste/actions/workflows/ci.yml)
+
+
 Programa de terminal que calcula orçamentos com vários produtos e aplica
 **10% de desconto** quando o subtotal passa de **R$ 200,00**.
 
@@ -74,3 +77,12 @@ MIT. Veja o arquivo [LICENSE](LICENSE).
 ## Contato
 
 Abra uma issue (Capítulo 10).
+
+## Como rodar os testes
+
+Instale o projeto com as ferramentas de desenvolvimento e rode o `pytest`:
+
+```powershell
+python -m pip install -e ".[dev]"
+pytest -v
+```
