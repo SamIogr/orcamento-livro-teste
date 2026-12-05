@@ -1,4 +1,5 @@
 """Conversa com o usuário pelo terminal: lê os dados e mostra o recibo."""
+
 from decimal import Decimal
 
 from rich.console import Console

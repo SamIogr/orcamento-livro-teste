@@ -1,4 +1,5 @@
-"""Calculador de Orçamento - versão 6: ponto de entrada (python -m orcamento)."""
+"""Calculador de Orçamento - versão 1.0.0: ponto de entrada (python -m orcamento)."""
+
 from datetime import datetime
 
 from orcamento.armazenamento import (

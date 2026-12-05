@@ -3,6 +3,7 @@
 Este módulo lê e grava arquivos, mas não conversa com o usuário:
 problemas são avisados com exceções, e a interface decide o que mostrar.
 """
+
 import csv
 import json
 import os
@@ -35,7 +36,11 @@ def montar_registro(itens, subtotal, desconto, momento):
     return {
         "data": momento.isoformat(timespec="seconds"),
         "itens": [
-            {"nome": item["nome"], "preco": f"{item['preco']:.2f}", "quantidade": item["quantidade"]}
+            {
+                "nome": item["nome"],
+                "preco": f"{item['preco']:.2f}",
+                "quantidade": item["quantidade"],
+            }
             for item in itens
         ],
         "subtotal": f"{subtotal:.2f}",
@@ -99,10 +104,12 @@ def exportar_csv(historico, caminho):
         for registro in historico:
             for item in registro["itens"]:
                 total = Decimal(item["preco"]) * item["quantidade"]
-                escritor.writerow([
-                    registro["data"],
-                    item["nome"],
-                    item["quantidade"],
-                    numero_brasileiro(item["preco"]),
-                    numero_brasileiro(str(total)),
-                ])
+                escritor.writerow(
+                    [
+                        registro["data"],
+                        item["nome"],
+                        item["quantidade"],
+                        numero_brasileiro(item["preco"]),
+                        numero_brasileiro(str(total)),
+                    ]
+                )
