@@ -5,7 +5,8 @@ from decimal import Decimal
 from rich.console import Console
 from rich.table import Table
 
-from orcamento.calculos import contar_unidades, converter_preco, converter_quantidade
+from orcamento.calculos import ItemDict, contar_unidades, converter_preco, converter_quantidade
+from orcamento.validacao import RegistroSalvo
 
 TAMANHO_MAXIMO_NOME = 40
 ITENS_MAXIMOS = 50
@@ -13,13 +14,13 @@ ITENS_MAXIMOS = 50
 console = Console()
 
 
-def formatar_reais(valor):
+def formatar_reais(valor: Decimal) -> str:
     """Devolve o valor no padrão brasileiro: Decimal('1234.5') -> 'R$ 1.234,50'."""
     texto = f"{valor:_.2f}".replace(".", ",").replace("_", ".")
     return f"R$ {texto}"
 
 
-def ler_preco(pergunta):
+def ler_preco(pergunta: str) -> Decimal:
     """Pergunta até receber um preço válido."""
     while True:
         try:
@@ -28,7 +29,7 @@ def ler_preco(pergunta):
             print(f"  {erro}")
 
 
-def ler_quantidade(pergunta):
+def ler_quantidade(pergunta: str) -> int:
     """Pergunta até receber uma quantidade válida."""
     while True:
         try:
@@ -37,9 +38,9 @@ def ler_quantidade(pergunta):
             print(f"  {erro}")
 
 
-def ler_itens():
+def ler_itens() -> list[ItemDict]:
     """Lê produtos até o usuário apertar Enter sem digitar nada."""
-    itens = []
+    itens: list[ItemDict] = []
     while len(itens) < ITENS_MAXIMOS:
         nome = input("Produto (ou Enter para terminar): ").strip()
         if nome == "":
@@ -53,7 +54,7 @@ def ler_itens():
     return itens
 
 
-def mostrar_recibo(itens, subtotal, desconto):
+def mostrar_recibo(itens: list[ItemDict], subtotal: Decimal, desconto: Decimal) -> None:
     """Mostra o orçamento numa tabela, usando a biblioteca rich."""
     tabela = Table(title="ORÇAMENTO DETALHADO - LOJA DA MARIA")
     tabela.add_column("Produto")
@@ -75,12 +76,12 @@ def mostrar_recibo(itens, subtotal, desconto):
     console.print(f"Unidades:    {contar_unidades(itens)}")
     console.print(f"Subtotal:    {formatar_reais(subtotal)}")
     console.print(f"Desconto:    {formatar_reais(desconto)}")
-    console.print(f"[bold]Valor final: {formatar_reais(subtotal - desconto)}[/bold]")
     if desconto > 0:
         console.print(f"Você economizou {formatar_reais(desconto)}!")
+    console.print(f"[bold]Valor final: {formatar_reais(subtotal - desconto)}[/bold]")
 
 
-def escolher_opcao():
+def escolher_opcao() -> str:
     """Mostra o menu principal e devolve a opção digitada."""
     print()
     print("1 - Novo orçamento")
@@ -90,7 +91,7 @@ def escolher_opcao():
     return input("Escolha uma opção: ").strip()
 
 
-def perguntar_sim_ou_nao(pergunta):
+def perguntar_sim_ou_nao(pergunta: str) -> bool:
     """Pergunta até receber 's' ou 'n'. Devolve True para sim."""
     while True:
         resposta = input(f"{pergunta} (s/n): ").strip().lower()
@@ -101,7 +102,7 @@ def perguntar_sim_ou_nao(pergunta):
         print("  Responda com s ou n.")
 
 
-def mostrar_historico(historico):
+def mostrar_historico(historico: list[RegistroSalvo]) -> None:
     """Mostra os orçamentos guardados numa tabela."""
     if len(historico) == 0:
         print("O histórico está vazio.")
@@ -111,10 +112,10 @@ def mostrar_historico(historico):
     tabela.add_column("Produtos", justify="right")
     tabela.add_column("Valor final", justify="right")
     for registro in historico:
-        data = registro["data"].replace("T", " ")
+        data = registro.data.replace("T", " ")
         tabela.add_row(
             data,
-            str(len(registro["itens"])),
-            formatar_reais(Decimal(registro["valor_final"])),
+            str(len(registro.itens)),
+            formatar_reais(registro.valor_final),
         )
     console.print(tabela)

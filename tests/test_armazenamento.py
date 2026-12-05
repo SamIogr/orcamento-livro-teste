@@ -11,6 +11,7 @@ from orcamento.armazenamento import (
     montar_registro,
     salvar_orcamento,
 )
+from orcamento.validacao import VALIDADOR_HISTORICO
 
 
 def test_carregar_historico_ausente_devolve_lista_vazia(tmp_path):
@@ -32,8 +33,9 @@ def test_salvar_e_carregar_orcamento_em_json(tmp_path):
     historico = carregar_historico(caminho)
 
     assert len(historico) == 1
-    assert historico[0]["valor_final"] == "216.00"
-    assert historico[0]["itens"][0]["nome"] == "Teclado"
+    assert historico[0].valor_final == Decimal("216.00")
+    assert historico[0].itens[0].nome == "Teclado"
+    assert '"valor_final": "216.00"' in caminho.read_text(encoding="utf-8")
 
 
 def test_historico_corrompido_e_preservado_e_lanca_erro(tmp_path):
@@ -47,17 +49,36 @@ def test_historico_corrompido_e_preservado_e_lanca_erro(tmp_path):
     assert len(copias) == 1
 
 
+def test_historico_com_dado_invalido_e_preservado_e_lanca_erro(tmp_path):
+    caminho = tmp_path / "historico.json"
+    caminho.write_text(
+        '[{"data": "2026-12-04T10:30:00",'
+        ' "itens": [{"nome": "Mouse", "preco": "abc", "quantidade": 2}],'
+        ' "subtotal": "151.00", "desconto": "0.00", "valor_final": "151.00"}]',
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="1 dado"):
+        carregar_historico(caminho)
+
+    copias = list(tmp_path.glob("historico.invalido-*.json"))
+    assert len(copias) == 1
+    assert not caminho.exists()
+
+
 def test_exportar_csv_usa_virgula_decimal_e_ponto_e_virgula(tmp_path):
     caminho_csv = tmp_path / "orcamentos.csv"
-    historico = [
-        {
-            "data": "2026-12-04T10:30:00",
-            "itens": [{"nome": "Mouse", "preco": "75.50", "quantidade": 2}],
-            "subtotal": "151.00",
-            "desconto": "0.00",
-            "valor_final": "151.00",
-        }
-    ]
+    historico = VALIDADOR_HISTORICO.validate_python(
+        [
+            {
+                "data": "2026-12-04T10:30:00",
+                "itens": [{"nome": "Mouse", "preco": "75.50", "quantidade": 2}],
+                "subtotal": "151.00",
+                "desconto": "0.00",
+                "valor_final": "151.00",
+            }
+        ]
+    )
 
     exportar_csv(historico, caminho_csv)
     conteudo = caminho_csv.read_text(encoding="utf-8-sig")
