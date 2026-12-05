@@ -56,7 +56,7 @@ def ler_itens() -> list[ItemDict]:
 
 def mostrar_recibo(itens: list[ItemDict], subtotal: Decimal, desconto: Decimal) -> None:
     """Mostra o orçamento numa tabela, usando a biblioteca rich."""
-    tabela = Table(title="ORÇAMENTO DETALHADO - LOJA DA MARIA")
+    tabela = Table(title="ORÇAMENTO")
     tabela.add_column("Produto")
     tabela.add_column("Qtd.", justify="right")
     tabela.add_column("Preço unitário", justify="right")
@@ -76,8 +76,6 @@ def mostrar_recibo(itens: list[ItemDict], subtotal: Decimal, desconto: Decimal) 
     console.print(f"Unidades:    {contar_unidades(itens)}")
     console.print(f"Subtotal:    {formatar_reais(subtotal)}")
     console.print(f"Desconto:    {formatar_reais(desconto)}")
-    if desconto > 0:
-        console.print(f"Você economizou {formatar_reais(desconto)}!")
     console.print(f"[bold]Valor final: {formatar_reais(subtotal - desconto)}[/bold]")
 
 
@@ -87,6 +85,7 @@ def escolher_opcao() -> str:
     print("1 - Novo orçamento")
     print("2 - Ver histórico")
     print("3 - Exportar histórico para planilha (CSV)")
+    print("4 - Produtos mais vendidos")
     print("0 - Sair")
     return input("Escolha uma opção: ").strip()
 
@@ -118,4 +117,18 @@ def mostrar_historico(historico: list[RegistroSalvo]) -> None:
             str(len(registro.itens)),
             formatar_reais(registro.valor_final),
         )
+    console.print(tabela)
+
+
+def mostrar_mais_vendidos(produtos: list[tuple[str, int, Decimal]]) -> None:
+    """Mostra o ranking de produtos por unidades vendidas."""
+    if len(produtos) == 0:
+        print("Ainda não há orçamentos salvos.")
+        return
+    tabela = Table(title="PRODUTOS MAIS VENDIDOS")
+    tabela.add_column("Produto")
+    tabela.add_column("Unidades", justify="right")
+    tabela.add_column("Total", justify="right")
+    for nome, unidades, total in produtos:
+        tabela.add_row(nome, str(unidades), formatar_reais(total))
     console.print(tabela)
