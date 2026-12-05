@@ -1,15 +1,25 @@
-"""Calculador de Orçamento - versão 1.0.0: ponto de entrada (python -m orcamento)."""
+"""Calculador de Orçamento - versão 1.1.0: ponto de entrada (python -m orcamento).
 
+Capítulo 16: os orçamentos passam a ser guardados num banco de dados SQLite.
+"""
+
+import sqlite3
 from datetime import datetime
 from pathlib import Path
 
 from orcamento.armazenamento import (
     NOME_HISTORICO,
     NOME_RELATORIO,
-    carregar_historico,
     exportar_csv,
     montar_registro,
     pasta_de_dados,
+)
+from orcamento.banco import (
+    NOME_BANCO,
+    conectar,
+    listar_orcamentos,
+    migrar_do_json,
+    produtos_mais_vendidos,
     salvar_orcamento,
 )
 from orcamento.calculos import calcular_desconto, calcular_subtotal
@@ -17,13 +27,14 @@ from orcamento.interface_cli import (
     escolher_opcao,
     ler_itens,
     mostrar_historico,
+    mostrar_mais_vendidos,
     mostrar_recibo,
     perguntar_sim_ou_nao,
 )
 
 
-def novo_orcamento(caminho_historico: Path) -> None:
-    """Lê os itens, mostra o recibo e, se o usuário quiser, salva no histórico."""
+def novo_orcamento(conexao: sqlite3.Connection) -> None:
+    """Lê os itens, mostra o recibo e, se o usuário quiser, salva no banco."""
     itens = ler_itens()
     if len(itens) == 0:
         print("Nenhum produto informado.")
@@ -36,29 +47,15 @@ def novo_orcamento(caminho_historico: Path) -> None:
     if perguntar_sim_ou_nao("Salvar este orçamento no histórico?"):
         registro = montar_registro(itens, subtotal, desconto, datetime.now())
         try:
-            salvar_orcamento(registro, caminho_historico)
-        except ValueError as aviso:
-            print(aviso)
-            salvar_orcamento(registro, caminho_historico)
-        except OSError as erro:
+            numero = salvar_orcamento(conexao, registro)
+        except sqlite3.Error as erro:
             print(f"Não foi possível salvar o orçamento: {erro}")
             return
-        print(f"Orçamento salvo em {caminho_historico}")
+        print(f"Orçamento nº {numero} salvo.")
 
 
-def ver_historico(caminho_historico: Path) -> None:
-    try:
-        mostrar_historico(carregar_historico(caminho_historico))
-    except ValueError as aviso:
-        print(aviso)
-
-
-def exportar(caminho_historico: Path, caminho_relatorio: Path) -> None:
-    try:
-        historico = carregar_historico(caminho_historico)
-    except ValueError as aviso:
-        print(aviso)
-        return
+def exportar(conexao: sqlite3.Connection, caminho_relatorio: Path) -> None:
+    historico = listar_orcamentos(conexao)
     if len(historico) == 0:
         print("O histórico está vazio: não há o que exportar.")
         return
@@ -70,21 +67,36 @@ def exportar(caminho_historico: Path, caminho_relatorio: Path) -> None:
     print(f"Planilha gerada em {caminho_relatorio}")
 
 
+def preparar_banco(pasta: Path) -> sqlite3.Connection:
+    """Abre o banco e, na primeira vez, traz o histórico antigo em JSON."""
+    conexao = conectar(pasta / NOME_BANCO)
+    try:
+        migrados = migrar_do_json(conexao, pasta / NOME_HISTORICO)
+    except ValueError as aviso:
+        print(aviso)
+        migrados = 0
+    if migrados > 0:
+        print(f"{migrados} orçamento(s) do arquivo JSON foram levados para o banco de dados.")
+    return conexao
+
+
 def main() -> None:
     pasta = pasta_de_dados()
-    caminho_historico = pasta / NOME_HISTORICO
     caminho_relatorio = pasta / NOME_RELATORIO
 
     print("=== Calculador de Orçamento ===")
+    conexao = preparar_banco(pasta)
     try:
         while True:
             opcao = escolher_opcao()
             if opcao == "1":
-                novo_orcamento(caminho_historico)
+                novo_orcamento(conexao)
             elif opcao == "2":
-                ver_historico(caminho_historico)
+                mostrar_historico(listar_orcamentos(conexao))
             elif opcao == "3":
-                exportar(caminho_historico, caminho_relatorio)
+                exportar(conexao, caminho_relatorio)
+            elif opcao == "4":
+                mostrar_mais_vendidos(produtos_mais_vendidos(conexao))
             elif opcao == "0":
                 print("Até logo!")
                 break
@@ -92,6 +104,8 @@ def main() -> None:
                 print("Opção inválida.")
     except (KeyboardInterrupt, EOFError):
         print("\nPrograma encerrado.")
+    finally:
+        conexao.close()
 
 
 if __name__ == "__main__":
