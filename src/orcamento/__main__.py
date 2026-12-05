@@ -1,6 +1,7 @@
 """Calculador de Orçamento - versão 1.0.0: ponto de entrada (python -m orcamento)."""
 
 from datetime import datetime
+from pathlib import Path
 
 from orcamento.armazenamento import (
     NOME_HISTORICO,
@@ -21,7 +22,7 @@ from orcamento.interface_cli import (
 )
 
 
-def novo_orcamento(caminho_historico):
+def novo_orcamento(caminho_historico: Path) -> None:
     """Lê os itens, mostra o recibo e, se o usuário quiser, salva no histórico."""
     itens = ler_itens()
     if len(itens) == 0:
@@ -45,14 +46,14 @@ def novo_orcamento(caminho_historico):
         print(f"Orçamento salvo em {caminho_historico}")
 
 
-def ver_historico(caminho_historico):
+def ver_historico(caminho_historico: Path) -> None:
     try:
         mostrar_historico(carregar_historico(caminho_historico))
     except ValueError as aviso:
         print(aviso)
 
 
-def exportar(caminho_historico, caminho_relatorio):
+def exportar(caminho_historico: Path, caminho_relatorio: Path) -> None:
     try:
         historico = carregar_historico(caminho_historico)
     except ValueError as aviso:
@@ -69,7 +70,7 @@ def exportar(caminho_historico, caminho_relatorio):
     print(f"Planilha gerada em {caminho_relatorio}")
 
 
-def main():
+def main() -> None:
     pasta = pasta_de_dados()
     caminho_historico = pasta / NOME_HISTORICO
     caminho_relatorio = pasta / NOME_RELATORIO

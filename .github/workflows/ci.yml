@@ -30,5 +30,8 @@ jobs:
           ruff check .
           ruff format --check .
 
+      - name: Conferir os tipos (mypy)
+        run: mypy
+
       - name: Rodar a suíte de testes com cobertura (pytest)
         run: pytest -v --cov=orcamento --cov-report=term-missing
