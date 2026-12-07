@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculador de Orçamento</title>
+  <link rel="stylesheet" href="estilo.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Calculador de Orçamento</h1>
+    <p>Compras acima de R$ 200,00 ganham 10% de desconto.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="titulo-item">
+      <h2 id="titulo-item">Adicionar produto</h2>
+
+      <form id="form-item" novalidate>
+        <div class="campo">
+          <label for="nome">Produto</label>
+          <input id="nome" name="nome" type="text" maxlength="40" required
+                 autocomplete="off" aria-describedby="erro-nome">
+          <p id="erro-nome" class="erro" aria-live="polite"></p>
+        </div>
+
+        <div class="campo">
+          <label for="preco">Preço unitário (R$)</label>
+          <input id="preco" name="preco" type="text" inputmode="decimal" required
+                 placeholder="75,50" aria-describedby="erro-preco">
+          <p id="erro-preco" class="erro" aria-live="polite"></p>
+        </div>
+
+        <div class="campo">
+          <label for="quantidade">Quantidade</label>
+          <input id="quantidade" name="quantidade" type="text" inputmode="numeric" required
+                 aria-describedby="erro-quantidade">
+          <p id="erro-quantidade" class="erro" aria-live="polite"></p>
+        </div>
+
+        <button type="submit">Adicionar</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="titulo-orcamento">
+      <h2 id="titulo-orcamento">Orçamento</h2>
+
+      <table>
+        <caption class="visualmente-oculto">Produtos do orçamento</caption>
+        <thead>
+          <tr>
+            <th scope="col">Produto</th>
+            <th scope="col">Qtd.</th>
+            <th scope="col">Preço unitário</th>
+            <th scope="col">Total</th>
+          </tr>
+        </thead>
+        <tbody id="corpo-tabela"></tbody>
+      </table>
+      <p id="vazio">Nenhum produto ainda.</p>
+
+      <dl id="resumo" aria-live="polite">
+        <dt>Unidades</dt>        <dd id="unidades">0</dd>
+        <dt>Subtotal</dt>        <dd id="subtotal">R$ 0,00</dd>
+        <dt>Desconto</dt>        <dd id="desconto">R$ 0,00</dd>
+        <dt>Valor final</dt>     <dd id="valor-final">R$ 0,00</dd>
+      </dl>
+
+      <button type="button" id="limpar">Limpar orçamento</button>
+    </section>
+  </main>
+
+  <footer>
+    <p>Projeto do livro <em>Guia Prático de Programação</em>. Os cálculos acontecem no seu navegador:
+       nenhum dado é enviado para a internet.</p>
+  </footer>
+</body>
+</html>
