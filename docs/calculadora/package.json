@@ -1,0 +1,10 @@
+{
+  "name": "calculadora-orcamento-web",
+  "version": "1.2.0",
+  "description": "Versão web do Calculador de Orçamento (Capítulo 17 do livro Guia Prático de Programação)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}
