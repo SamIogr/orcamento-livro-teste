@@ -4,25 +4,46 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "orcamento"
-version = "1.1.0"
+version = "1.10.0"
 description = "Calculador de Orçamento: o projeto do livro Guia Prático de Programação"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "rich>=13",
     "pydantic>=2",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "argon2-cffi>=23",
+    "cryptography>=44",
 ]
 
 [project.optional-dependencies]
+analise = [
+    "pandas>=2.2",
+    "matplotlib>=3.9",
+    "openpyxl>=3.1",
+]
+llm = [
+    "anthropic>=2,<3",
+]
 dev = [
     "pytest>=8",
     "pytest-cov>=5",
     "ruff>=0.9",
     "mypy>=1.10",
+    "httpx2>=2.18",
 ]
 
 [project.scripts]
 orcamento = "orcamento.__main__:main"
+orcamento-relatorio = "orcamento.relatorio:main"
+
+[tool.setuptools.package-data]
+orcamento = ["adaptadores/web/*.html", "adaptadores/web/*.css", "adaptadores/web/*.js"]
+
+# Os testes da página (Capítulo 17) não precisam ir para quem instala o programa.
+[tool.setuptools.exclude-package-data]
+orcamento = ["adaptadores/web/*.test.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -30,6 +51,11 @@ testpaths = ["tests"]
 [tool.mypy]
 files = ["src"]
 strict = true
+
+# O pandas e o openpyxl não trazem as anotações de tipo dentro do pacote.
+[[tool.mypy.overrides]]
+module = ["pandas", "pandas.*", "openpyxl", "openpyxl.*"]
+ignore_missing_imports = true
 
 [tool.ruff]
 line-length = 100

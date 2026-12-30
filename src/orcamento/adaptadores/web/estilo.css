@@ -1,0 +1,207 @@
+/* Estilo da calculadora web (Capítulos 17 e 28).
+   As cores ficam em variáveis; o tema escuro troca só as variáveis (Capítulo 28, seção 8).
+   Celular primeiro: uma coluna; a media query acrescenta colunas nas telas largas (seção 7). */
+
+:root {
+  color-scheme: light dark;
+  --fundo: #f5f5f5;
+  --painel: #ffffff;
+  --texto: #2d3142;
+  --destaque: #bf4520;
+  --erro: #b00020;
+  --borda-campo: #4f5d75;
+  --borda-painel: #bfc0c0;
+  --botao-fundo: #2d3142;
+  --botao-texto: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #1e2130;
+    --painel: #262a3b;
+    --texto: #e8e9ed;
+    --destaque: #f08a5d;
+    --erro: #ff8a8a;
+    --borda-campo: #9aa3b8;
+    --borda-painel: #4f5d75;
+    --botao-fundo: #e8e9ed;
+    --botao-texto: #1e2130;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box; /* a largura inclui o espaçamento interno e a borda (seção 3) */
+}
+
+body {
+  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+  line-height: 1.5;
+}
+
+h1 {
+  font-size: 2rem;
+  color: var(--destaque);
+  margin-bottom: 0;
+}
+
+h2 {
+  font-size: 1.5rem;
+  margin-top: 0;
+}
+
+a {
+  color: var(--destaque);
+}
+
+/* Link para pular direto ao conteúdo: aparece só quando recebe o foco do teclado (seção 12). */
+.pular {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  background: var(--painel);
+  padding: 8px 12px;
+}
+
+.pular:focus {
+  top: 8px;
+}
+
+.pagina {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 900px) {
+  .pagina {
+    grid-template-columns: 1fr 2fr;
+  }
+
+  #painel-historico {
+    grid-column: 1 / -1;
+  }
+}
+
+section {
+  background: var(--painel);
+  border: 1px solid var(--borda-painel);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.pagina > section {
+  margin: 0;
+}
+
+.campo {
+  margin-bottom: 12px;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+}
+
+input {
+  font: inherit;
+  color: inherit;
+  background: var(--painel);
+  padding: 6px 8px;
+  border: 1px solid var(--borda-campo);
+  border-radius: 4px;
+  width: 100%;
+  max-width: 280px;
+}
+
+input[aria-invalid="true"] {
+  border: 2px solid var(--erro);
+}
+
+.erro {
+  color: var(--erro);
+  margin: 4px 0 0;
+  min-height: 1.5em;
+}
+
+button {
+  font: inherit;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  background: var(--botao-fundo);
+  color: var(--botao-texto);
+  cursor: pointer;
+}
+
+button.secundario {
+  background: var(--painel);
+  color: var(--texto);
+  border: 1px solid var(--texto);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+/* Tabela larga no celular: rola só ela, e não a página inteira. */
+.rolagem {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 6px;
+  border-bottom: 1px solid var(--borda-painel);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}
+
+#valor-final {
+  font-weight: 700;
+  color: var(--destaque);
+}
+
+/* Esconde da tela, mas mantém para leitores de tela (Capítulo 17, seção 12). */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

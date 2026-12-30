@@ -1,109 +1,47 @@
-"""Calculador de Orçamento - versão 1.1.0: ponto de entrada (python -m orcamento).
+"""Calculador de Orçamento - versão 1.10.0: o programa no terminal (python -m orcamento).
 
-Capítulo 16: os orçamentos passam a ser guardados num banco de dados SQLite.
+Capítulo 18: este arquivo só monta as peças. Ele escolhe o adaptador do
+banco (SQLite), entrega-o ao serviço e passa o serviço para o terminal.
+A API (adaptadores/api.py) faz a mesma montagem, com as mesmas peças.
 """
 
-import sqlite3
-from datetime import datetime
-from pathlib import Path
+import os
 
-from orcamento.armazenamento import (
-    NOME_HISTORICO,
-    NOME_RELATORIO,
-    exportar_csv,
-    montar_registro,
-    pasta_de_dados,
-)
-from orcamento.banco import (
-    NOME_BANCO,
-    conectar,
-    listar_orcamentos,
-    migrar_do_json,
-    produtos_mais_vendidos,
-    salvar_orcamento,
-)
-from orcamento.calculos import calcular_desconto, calcular_subtotal
-from orcamento.interface_cli import (
-    escolher_opcao,
-    ler_itens,
-    mostrar_historico,
-    mostrar_mais_vendidos,
-    mostrar_recibo,
-    perguntar_sim_ou_nao,
-)
+from orcamento.adaptadores.arquivos import NOME_HISTORICO, NOME_RELATORIO, pasta_de_dados
+from orcamento.adaptadores.sqlite import NOME_BANCO, RepositorioSQLite, conectar, migrar_do_json
+from orcamento.adaptadores.terminal import executar
+from orcamento.aplicacao.resumo import ServicoDeResumo
+from orcamento.aplicacao.servicos import ServicoDeOrcamentos
 
 
-def novo_orcamento(conexao: sqlite3.Connection) -> None:
-    """Lê os itens, mostra o recibo e, se o usuário quiser, salva no banco."""
-    itens = ler_itens()
-    if len(itens) == 0:
-        print("Nenhum produto informado.")
-        return
-
-    subtotal = calcular_subtotal(itens)
-    desconto = calcular_desconto(subtotal)
-    mostrar_recibo(itens, subtotal, desconto)
-
-    if perguntar_sim_ou_nao("Salvar este orçamento no histórico?"):
-        registro = montar_registro(itens, subtotal, desconto, datetime.now())
-        try:
-            numero = salvar_orcamento(conexao, registro)
-        except sqlite3.Error as erro:
-            print(f"Não foi possível salvar o orçamento: {erro}")
-            return
-        print(f"Orçamento nº {numero} salvo.")
-
-
-def exportar(conexao: sqlite3.Connection, caminho_relatorio: Path) -> None:
-    historico = listar_orcamentos(conexao)
-    if len(historico) == 0:
-        print("O histórico está vazio: não há o que exportar.")
-        return
+def montar_resumo() -> ServicoDeResumo | None:
+    """O resumo com LLM só liga se a pessoa pedir: ORCAMENTO_RESUMO=claude (Capítulo 27)."""
+    if os.environ.get("ORCAMENTO_RESUMO") != "claude":
+        return None
     try:
-        exportar_csv(historico, caminho_relatorio)
-    except OSError as erro:
-        print(f"Não foi possível exportar: {erro}")
-        return
-    print(f"Planilha gerada em {caminho_relatorio}")
+        import anthropic
 
-
-def preparar_banco(pasta: Path) -> sqlite3.Connection:
-    """Abre o banco e, na primeira vez, traz o histórico antigo em JSON."""
-    conexao = conectar(pasta / NOME_BANCO)
-    try:
-        migrados = migrar_do_json(conexao, pasta / NOME_HISTORICO)
-    except ValueError as aviso:
-        print(aviso)
-        migrados = 0
-    if migrados > 0:
-        print(f"{migrados} orçamento(s) do arquivo JSON foram levados para o banco de dados.")
-    return conexao
+        from orcamento.adaptadores.redator_claude import RedatorClaude
+    except ImportError:
+        print('O resumo precisa do pacote anthropic: python -m pip install -e ".[llm]"')
+        return None
+    return ServicoDeResumo(RedatorClaude(anthropic.Anthropic()))
 
 
 def main() -> None:
     pasta = pasta_de_dados()
-    caminho_relatorio = pasta / NOME_RELATORIO
-
     print("=== Calculador de Orçamento ===")
-    conexao = preparar_banco(pasta)
+    conexao = conectar(pasta / NOME_BANCO)
     try:
-        while True:
-            opcao = escolher_opcao()
-            if opcao == "1":
-                novo_orcamento(conexao)
-            elif opcao == "2":
-                mostrar_historico(listar_orcamentos(conexao))
-            elif opcao == "3":
-                exportar(conexao, caminho_relatorio)
-            elif opcao == "4":
-                mostrar_mais_vendidos(produtos_mais_vendidos(conexao))
-            elif opcao == "0":
-                print("Até logo!")
-                break
-            else:
-                print("Opção inválida.")
-    except (KeyboardInterrupt, EOFError):
-        print("\nPrograma encerrado.")
+        try:
+            migrados = migrar_do_json(conexao, pasta / NOME_HISTORICO)
+        except ValueError as aviso:
+            print(aviso)
+            migrados = 0
+        if migrados > 0:
+            print(f"{migrados} orçamento(s) do arquivo JSON foram levados para o banco de dados.")
+        servico = ServicoDeOrcamentos(RepositorioSQLite(conexao))
+        executar(servico, pasta / NOME_RELATORIO, montar_resumo())
     finally:
         conexao.close()
 

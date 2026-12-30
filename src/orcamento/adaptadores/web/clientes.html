@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clientes · Calculador de Orçamento</title>
+  <link rel="stylesheet" href="estilo.css">
+  <script type="module" src="clientes.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Cadastro de clientes</h1>
+    <p><a href="./">Voltar à calculadora</a></p>
+  </header>
+
+  <main>
+    <section id="secao-entrada" aria-labelledby="titulo-entrada">
+      <h2 id="titulo-entrada">Entrar</h2>
+      <form id="form-entrada">
+        <div class="campo">
+          <label for="usuario">Usuário</label>
+          <input id="usuario" name="usuario" type="text" required autocomplete="username">
+        </div>
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <input id="senha" name="senha" type="password" required autocomplete="current-password">
+        </div>
+        <button type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <div id="area-logada" hidden>
+      <p>Atendente: <strong id="quem"></strong>
+        <button type="button" id="sair" class="secundario">Sair</button></p>
+
+      <section aria-labelledby="titulo-novo">
+        <h2 id="titulo-novo">Novo cliente</h2>
+        <p>Pedimos só o necessário para enviar o orçamento: o nome e um contato.</p>
+        <form id="form-cliente">
+          <div class="campo">
+            <label for="nome">Nome</label>
+            <input id="nome" name="nome" type="text" maxlength="80" required autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="contato">E-mail ou telefone com DDD</label>
+            <input id="contato" name="contato" type="text" maxlength="254" required
+                   autocomplete="off">
+          </div>
+          <button type="submit">Cadastrar</button>
+        </form>
+      </section>
+
+      <section aria-labelledby="titulo-lista">
+        <h2 id="titulo-lista">Clientes</h2>
+        <table>
+          <caption class="visualmente-oculto">Clientes cadastrados</caption>
+          <thead>
+            <tr><th scope="col">Nº</th><th scope="col">Nome</th><th scope="col">Pedidos do titular</th></tr>
+          </thead>
+          <tbody id="corpo-clientes"></tbody>
+        </table>
+        <p id="sem-clientes">Nenhum cliente cadastrado.</p>
+      </section>
+    </div>
+    <p id="situacao" role="status"></p>
+  </main>
+</body>
+</html>

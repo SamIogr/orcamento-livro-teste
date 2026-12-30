@@ -1,0 +1,11 @@
+# O que não entra na imagem: menor, mais rápida e sem segredos por engano.
+.git
+.venv
+venv
+**/__pycache__
+*.db
+.env
+tests
+web-ts/node_modules
+build
+dist
