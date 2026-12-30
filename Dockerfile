@@ -3,7 +3,7 @@
 # Rodar:     docker run -p 8000:8000 -v orcamento-dados:/dados orcamento:1.10.0
 
 # 1. A base: um Linux pequeno com o Python já instalado.
-FROM python:3.12-slim
+FROM python:3.14-slim
 
 # Sem arquivos .pyc no disco e com a saída do programa direto no log.
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
