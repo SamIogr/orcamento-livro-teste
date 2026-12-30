@@ -1,0 +1,22 @@
+name: Menor exemplo em três versões do Python
+
+on:
+  push:
+    branches: ["cap34-menor-exemplo"]
+
+permissions:
+  contents: read
+
+jobs:
+  reproduz:
+    strategy:
+      fail-fast: false  # roda as três versões, mesmo que uma falhe
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python reproduz.py
