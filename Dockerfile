@@ -1,4 +1,4 @@
-# A imagem do Calculador de Orçamento (Capítulo 33, seção 8).
+# A imagem do Calculador de Orçamento (Capítulo 33, seção 6).
 # Construir: docker build -t orcamento:1.10.0 .
 # Rodar:     docker run -p 8000:8000 -v orcamento-dados:/dados orcamento:1.10.0
 
